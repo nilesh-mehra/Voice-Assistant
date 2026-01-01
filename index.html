@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Python Voice Assistant</title>
+<style>
+body{
+  margin:0;
+  background:#0d1117;
+  color:white;
+  font-family:Arial;
+}
+nav{
+  background:#161b22;
+  padding:15px;
+  text-align:center;
+  font-size:22px;
+}
+.container{
+  max-width:600px;
+  margin:100px auto;
+  padding:25px;
+  background:#161b22;
+  border-radius:15px;
+}
+input,button{
+  width:100%;
+  padding:14px;
+  margin-top:10px;
+  border:none;
+  border-radius:10px;
+  font-size:18px;
+}
+#inputBox{
+  width: 95.5%;
+}
+button{
+  cursor:pointer;
+}
+#response{
+  margin-top:20px;
+  padding:15px;
+  background:#0d1117;
+  border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<nav>Python Voice Assistant</nav>
+
+<div class="container">
+  <input id="inputBox" placeholder="Type your command...">
+  <button onclick="send()">Send</button>
+  <button onclick="startListening()">🎤 Speak</button>
+
+  <div id="response"></div>
+</div>
+
+<script>
+function speak(t){
+  let s=new SpeechSynthesisUtterance(t);
+  speechSynthesis.speak(s);
+}
+
+async function send(){
+  let text=document.getElementById("inputBox").value;
+  if(!text.trim()) return;
+
+  let res=await fetch("/command",{
+    method:"POST",
+    headers:{"content-type":"application/json"},
+    body:JSON.stringify({text})
+  });
+
+  let data=await res.json();
+  document.getElementById("response").innerText=data.reply;
+  speak(data.reply);
+
+  if(data.open_url) window.open(data.open_url,"_blank");
+}
+
+function startListening(){
+  let r=new webkitSpeechRecognition();
+  r.lang="en-US";
+  r.start();
+  r.onresult=function(e){
+    let t=e.results[0][0].transcript;
+    document.getElementById("inputBox").value=t;
+    send();
+  }
+}
+</script>
+
+</body>
+</html>
