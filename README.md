@@ -37,16 +37,7 @@ Flask
 Voice-Assistant/
 │
 ├── app.py
-├── templates/
-│   └── index.html
-│
-├── static/
-│   ├── css/
-│   │   └── style.css
-│   └── js/
-│       └── script.js
-│
-├── requirements.txt
+├── index.html
 └── README.md
 
 ⚙️ Installation & Setup
